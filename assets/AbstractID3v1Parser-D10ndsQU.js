@@ -1,0 +1,2 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{A as t,B as n,U as r}from"./core-CDa8jpRg.js";import{W as i}from"./Allocation-wEVZGNDq.js";var a=(0,e(r(),1).default)(`music-metadata:parser:ID3`),o=class extends n{async parse(){try{await this.parseAudioData(),this.options.skipPostHeaders&&this.metadata.hasAny()||await new t(this.metadata,this.tokenizer,this.options).parse(),this.finalize()}catch(e){if(e instanceof i)a(`End-of-stream`);else throw e}}finalize(){}};export{o as t};
+//# sourceMappingURL=AbstractID3v1Parser-D10ndsQU.js.map
