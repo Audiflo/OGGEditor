@@ -12,6 +12,7 @@ All tag reading/writing happens locally in your browser. The source file is neve
 - Imports unlimited lyric entries from LRC files with synced timestamps, language, and descriptor metadata
 - Preserves and edits any unrecognized Vorbis comment key/value pairs
 - Shows stream information for the loaded file
+- Downloads edited files as sanitized `Artist - Title.ext` when both tags are present
 
 ## Run locally
 

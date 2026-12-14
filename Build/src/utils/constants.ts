@@ -83,6 +83,13 @@ export function isManagedCommentKey(key: string): boolean {
   );
 }
 
+export function sanitizeFileName(value: string): string {
+  return value
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function getFileExtension(name: string): string {
   const i = name.lastIndexOf(".");
   return i >= 0 ? name.slice(i).toLowerCase() : "";

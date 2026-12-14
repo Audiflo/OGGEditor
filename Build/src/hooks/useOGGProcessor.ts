@@ -7,7 +7,11 @@ import type {
   OggPicture,
   ProcessResult,
 } from "../types/index.d";
-import { getFileExtension, mimeForExtension } from "../utils/constants";
+import {
+  getFileExtension,
+  mimeForExtension,
+  sanitizeFileName,
+} from "../utils/constants";
 import { lyricsToText } from "../utils/lrc";
 
 function integerOrUndefined(value?: string): number | undefined {
@@ -69,7 +73,7 @@ function buildPictures(pictures: OggPicture[]) {
   }));
 }
 
-function buildPatch(metadata: OggMetadata): TagPatch {
+export function buildPatch(metadata: OggMetadata): TagPatch {
   const { tags, pictures, lyrics, custom } = metadata;
   const native: Record<string, string | string[] | null> =
     groupCustomComments(custom);
@@ -138,8 +142,8 @@ export function useOGGProcessor() {
 
       const ext = getFileExtension(fileName) || ".ogg";
       const base = fileName.replace(/\.[^/.]+$/, "");
-      const artist = metadata.tags.artist?.trim();
-      const title = metadata.tags.title?.trim();
+      const artist = sanitizeFileName(metadata.tags.artist?.trim() ?? "");
+      const title = sanitizeFileName(metadata.tags.title?.trim() ?? "");
       const outputName =
         artist && title
           ? `${artist} - ${title}${ext}`
