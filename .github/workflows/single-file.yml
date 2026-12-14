@@ -1,0 +1,37 @@
+name: Create single file build
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+jobs:
+  single-file:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22" # Using latest Node 22 for 2026 compatibility
+
+      - name: Install dependencies
+        working-directory: Build
+        run: npm i
+
+      - name: Build
+        working-directory: Build
+        run: npm run build:single
+
+      - name: Rename for distribution
+        working-directory: Build/dist
+        run: mv index.html OGGEditor.html
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: OGGEditor-Standalone
+          path: Build/dist/OGGEditor.html
+          if-no-files-found: error
