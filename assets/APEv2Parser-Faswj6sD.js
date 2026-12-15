@@ -1,1 +1,0 @@
-export{N as APEv2Parser,P as APEv2TagParser}from"./core-EmULOqHR.js";
