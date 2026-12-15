@@ -160,19 +160,47 @@ function normalizeMetadata(metadata: IAudioMetadata, file: File): LoadResult {
 
   const lyrics: OggLyricsEntry[] = [];
   const commonLyrics = (common.lyrics ?? []) as ILyricsTag[];
-  if (commonLyrics.length) {
-    for (const lyric of commonLyrics) {
-      const syncText = lyric.syncText
-        ?.filter((line) => line.text)
-        .map((line) => ({ text: line.text, timestamp: line.timestamp ?? 0 }));
+  const lrcValues = collectNativeValues(native, ["LYRICS_LRC"])
+    .map(parseLrc)
+    .filter((entry): entry is OggLyricsEntry => entry !== null);
+  const normalizedCommonLyrics = commonLyrics.map((lyric) => {
+    const syncText = lyric.syncText
+      ?.filter((line) => line.text)
+      .map((line) => ({ text: line.text, timestamp: line.timestamp ?? 0 }));
+    return {
+      text: lyric.text,
+      syncText: syncText?.length ? syncText : undefined,
+      language: lyric.language,
+      descriptor: lyric.descriptor,
+      timeStampFormat: lyric.timeStampFormat ?? (syncText?.length ? 2 : undefined),
+    };
+  });
+  if (lrcValues.length) {
+    const matched = new Set<number>();
+    for (const lyric of normalizedCommonLyrics) {
+      const match = lrcValues.findIndex(
+        (timed, index) =>
+          !matched.has(index) && timed.text?.trim() === lyric.text?.trim(),
+      );
+      if (match < 0) {
+        lyrics.push(lyric);
+        continue;
+      }
+      matched.add(match);
+      const timed = lrcValues[match];
       lyrics.push({
-        text: lyric.text,
-        syncText: syncText?.length ? syncText : undefined,
-        language: lyric.language,
-        descriptor: lyric.descriptor,
-        timeStampFormat: lyric.timeStampFormat ?? (syncText?.length ? 2 : undefined),
+        ...lyric,
+        ...timed,
+        text: lyric.text?.trim() || timed.text,
+        language: lyric.language ?? timed.language,
+        descriptor: lyric.descriptor ?? timed.descriptor,
       });
     }
+    lrcValues.forEach((lyric, index) => {
+      if (!matched.has(index)) lyrics.push(lyric);
+    });
+  } else if (commonLyrics.length) {
+    lyrics.push(...normalizedCommonLyrics);
   } else {
     for (const value of collectNativeValues(native, [
       "LYRICS",

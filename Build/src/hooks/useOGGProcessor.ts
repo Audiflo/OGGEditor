@@ -26,6 +26,15 @@ function patchValue(value?: string): string | null | undefined {
   return trimmed ? trimmed : null;
 }
 
+function buildSyncText(entry: OggLyricsEntry) {
+  return entry.syncText
+    ?.filter((line) => line.text.trim())
+    .map((line) => ({
+      text: line.text.replace(/[\r\n]+/g, " ").trim(),
+      timestamp: Math.max(0, Math.round(line.timestamp ?? 0)),
+    }));
+}
+
 function groupCustomComments(
   comments: OggCustomComment[],
 ): Record<string, string[]> {
@@ -44,20 +53,15 @@ function groupCustomComments(
 function buildLyricsPatch(lyrics: OggLyricsEntry[]) {
   return lyrics
     .map((entry) => {
-      const syncText = entry.syncText
-        ?.filter((line) => line.text.trim())
-        .map((line) => ({
-          text: line.text.replace(/[\r\n]+/g, " ").trim(),
-          timestamp: Math.max(0, Math.round(line.timestamp ?? 0)),
-        }));
-      const text = (entry.text ?? lyricsToText(entry)).trim();
+      const syncText = buildSyncText(entry);
+      const text =
+        entry.text?.trim() ||
+        (syncText?.length ? syncText.map((line) => line.text).join("\n") : "");
       if (!text && !syncText?.length) return null;
       return {
         text,
         language: entry.language?.trim() || undefined,
         descriptor: entry.descriptor?.trim() || undefined,
-        timeStampFormat: syncText?.length ? 2 : undefined,
-        syncText: syncText?.length ? syncText : undefined,
       };
     })
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
@@ -104,6 +108,22 @@ export function buildPatch(metadata: OggMetadata): TagPatch {
     setNative(`LYRICS_LANGUAGE_${suffix}`, entry.language);
     setNative(`LYRICS_DESCRIPTOR_${suffix}`, entry.descriptor);
   });
+  const lrcLyrics = lyrics.flatMap((entry) => {
+    const syncText = buildSyncText(entry);
+    return syncText?.length ? [lyricsToText({ ...entry, syncText })] : [];
+  });
+  native.LYRICS_LRC = lrcLyrics.length ? lrcLyrics : null;
+
+  const plainLyrics = lyrics
+    .map((entry) => {
+      const syncText = buildSyncText(entry);
+      return (
+        entry.text?.trim() ||
+        (syncText?.length ? syncText.map((line) => line.text).join("\n") : "")
+      ).trim();
+    })
+    .filter(Boolean);
+  native.UNSYNCEDLYRICS = plainLyrics.length ? plainLyrics.join("\n\n") : null;
 
   return {
     title: patchValue(tags.title),
