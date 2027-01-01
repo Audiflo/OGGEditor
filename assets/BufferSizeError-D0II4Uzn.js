@@ -1,0 +1,2 @@
+var e=class extends RangeError{constructor(e,t){super(`Requested buffer size ${e} exceeds maxBufferSize ${t}`),this.requestedSize=e,this.maxBufferSize=t,this.name=`BufferSizeError`}};function t(e){let t=e?.maxBufferSize??1/0;if(t!==1/0&&(!Number.isSafeInteger(t)||t<=0))throw RangeError(`maxBufferSize must be a positive safe integer or Infinity`);return t}export{t as n,e as t};
+//# sourceMappingURL=BufferSizeError-D0II4Uzn.js.map
